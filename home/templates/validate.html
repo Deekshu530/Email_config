@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OTP Verification</title>
+    <style>
+        body {
+            background-color: black;
+            color:white;
+            font-family: Arial;
+            text-align: center;
+            margin-top: 100px;
+        }
+        .label{
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+            color:white;
+            margin:20px 0 10px;
+            /* margin: 150px auto; */
+
+        }
+        .otp-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .otp-box {
+            width: 45px;
+            height: 50px;
+            font-size: 25px;
+            text-align: center;
+            border: 2px solid #888;
+            border-radius: 8px;
+        }
+        .otp-box:focus {
+            border-color: blue;
+            outline: none;
+        }
+        button {
+            margin-top: 25px;
+            padding: 10px 30px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h2>OTP Verification</h2>
+    <p>Enter your 6-digit OTP</p>
+    <form method="POST">
+        {% csrf_token %}
+        <div class="label">ENTER OTP:</div>
+        <div class="otp-container">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+        </div>
+        <div class="label">CONFIRM OTP:</div>
+        <div class="otp-container">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+            <input type="password" class="otp-box" maxlength="1" inputmode="numeric">
+        </div>
+        <input type="hidden" name="otp" id="otp">
+        <br>
+        <button type="submit">Verify OTP</button>
+    </form>
+    <script>
+        const boxes = document.querySelectorAll(".otp-box");
+        const hiddenOtp = document.getElementById("otp");
+        boxes.forEach((box, index) => {
+            box.addEventListener("input", () => {
+                box.value = box.value.replace(/[^0-9]/g, "");
+                if (box.value && index < 5) {
+                    boxes[index + 1].focus();
+                }
+                updateOTP();
+            });
+            box.addEventListener("keydown", (event) => {
+                if (event.key === "Backspace" &&
+                    box.value === "" && index > 0) {
+                    boxes[index - 1].focus();
+                }
+            });
+            box.addEventListener("paste", (event) => {
+                event.preventDefault();
+                const digits = event.clipboardData
+                    .getData("text")
+                    .replace(/\D/g, "")
+                    .slice(0, 6);
+                digits.split("").forEach((digit, i) => {
+                    boxes[i].value = digit;
+                });
+                boxes[Math.min(digits.length, 5)].focus();
+                updateOTP();
+            });
+        });
+        function updateOTP() {
+            hiddenOtp.value = Array.from(boxes)
+                .map(box => box.value)
+                .join("");
+        }
+    </script>
+</body>
+</html>
